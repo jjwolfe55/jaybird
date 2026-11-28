@@ -76,8 +76,8 @@ fan_season_id SMALLINT,
 fan_player_name_v1 VARCHAR(45),
 fan_team_id VARCHAR(3),
 fan_p_g SMALLINT,
-fan_p_bf SMALLINT,
 fan_p_era DECIMAL (6,2),
+fan_p_bf SMALLINT,
 fan_p_h SMALLINT,
 fan_p_d SMALLINT,
 fan_p_t SMALLINT,
@@ -93,6 +93,8 @@ fan_p_obp DECIMAL(4,3),
 fan_p_slg DECIMAL (4,3),
 fan_p_woba DECIMAL (4,3),
 fan_player_id VARCHAR(9),
+mlbamid VARCHAR(9),
+fan_player_name_v2 VARCHAR(45),
 PRIMARY KEY (fan_player_id,fan_team_id,fan_season_id)
 );
 
