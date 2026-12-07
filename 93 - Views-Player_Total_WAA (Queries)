@@ -1,0 +1,313 @@
+CREATE VIEW player_season_total_waa AS
+WITH batters AS ( 
+SELECT player_id, player_name, season_id, age 
+FROM standard_batting )
+ 
+, pitchers AS ( 
+SELECT player_id, player_name, season_id, age 
+FROM standard_pitching ) 
+
+, fielders AS ( 
+SELECT player_id, player_name, season_id, age 
+FROM standard_fielding ) 
+
+, player_pool AS (
+SELECT player_id, player_name, season_id, age 
+FROM batters 
+UNION  
+SELECT player_id, player_name, season_id, age 
+FROM pitchers 
+UNION  
+SELECT player_id, player_name, season_id, age 
+FROM fielders ) 
+
+, batting_waa AS ( 
+SELECT player_id, season_id, SUM(mri_batting_waa) AS mri_waa 
+FROM mri_creating_batting 
+GROUP BY player_id, season_id ) 
+
+, c_baserunning_waa AS ( 
+SELECT player_id, season_id, SUM(mri_c_baserunning_waa) AS mri_c_baserunning_waa 
+FROM mri_creating_baserunning 
+GROUP BY player_id, season_id ) 
+
+, pitching_waa AS ( 
+SELECT player_id, season_id, SUM(mri_pitching_waa) AS mri_waa 
+FROM mri_preventing_pitching 
+GROUP BY player_id, season_id ) 
+
+, fielding_waa AS ( 
+SELECT player_id, season_id, SUM(mri_fielding_waa) AS mri_waa 
+FROM mri_preventing_fielding 
+GROUP BY player_id, season_id ) 
+
+, p_baserunning_waa AS ( 
+SELECT player_id, season_id, SUM(mri_p_baserunning_waa) AS mri_p_baserunning_waa 
+FROM mri_preventing_baserunning 
+GROUP BY player_id, season_id )
+ 
+, rpt AS ( 
+SELECT a.player_id, 
+a.player_name,
+ a.season_id,
+ a.age,
+ b.mri_waa AS batting_waa,
+ c.mri_c_baserunning_waa AS c_baserunning_waa,
+ d.mri_waa AS pitching_waa,
+ e.mri_waa AS fielding_waa,
+ f.mri_p_baserunning_waa AS p_baserunning_waa,
+ IfNULL(b.mri_waa,0) +
+ IfNULL(c.mri_c_baserunning_waa,0) +
+ IfNULL(d.mri_waa,0) +
+ IfNULL(e.mri_waa,0) +
+ ifnull(f.mri_p_baserunning_waa,0) AS total_waa 
+ FROM player_pool AS a 
+ LEFT JOIN batting_waa AS b 
+ ON a.player_id = b.player_id AND a.season_id = b.season_id 
+ LEFT JOIN c_baserunning_waa AS c 
+ ON a.player_id = c.player_id AND a.season_id = c.season_id 
+ LEFT JOIN pitching_waa AS d 
+ ON a.player_id = d.player_id AND a.season_id = d.season_id 
+ LEFT JOIN fielding_waa AS e 
+ ON a.player_id = e.player_id AND a.season_id = e.season_id 
+ LEFT JOIN p_baserunning_waa AS f 
+ ON a.player_id = f.player_id AND a.season_id = f.season_id) 
+ 
+  SELECT * 
+  FROM rpt 
+  ORDER BY total_waa DESC;
+
+CREATE VIEW player_season_total_waa_x_team AS
+WITH batters AS ( 
+SELECT player_id, player_name, team_id, season_id, age 
+FROM standard_batting )
+ 
+, pitchers AS ( 
+SELECT player_id, player_name, team_id, season_id, age 
+FROM standard_pitching ) 
+
+, fielders AS ( 
+SELECT player_id, player_name, team_id, season_id, age 
+FROM standard_fielding ) 
+
+, player_pool AS (
+SELECT player_id, player_name, team_id, season_id, age 
+FROM batters 
+UNION  
+SELECT player_id, player_name, team_id, season_id, age 
+FROM pitchers 
+UNION  
+SELECT player_id, player_name, team_id, season_id, age 
+FROM fielders ) 
+
+, batting_waa AS ( 
+SELECT player_id, team_id, season_id, SUM(mri_batting_waa) AS mri_waa 
+FROM mri_creating_batting 
+GROUP BY player_id, team_id, season_id ) 
+
+, c_baserunning_waa AS ( 
+SELECT player_id, team_id, season_id, SUM(mri_c_baserunning_waa) AS mri_c_baserunning_waa 
+FROM mri_creating_baserunning 
+GROUP BY player_id, team_id, season_id ) 
+
+, pitching_waa AS ( 
+SELECT player_id, team_id, season_id, SUM(mri_pitching_waa) AS mri_waa 
+FROM mri_preventing_pitching 
+GROUP BY player_id, team_id, season_id ) 
+
+, fielding_waa AS ( 
+SELECT player_id, team_id, season_id, SUM(mri_fielding_waa) AS mri_waa 
+FROM mri_preventing_fielding 
+GROUP BY player_id, team_id, season_id ) 
+
+, p_baserunning_waa AS ( 
+SELECT player_id, team_id, season_id, SUM(mri_p_baserunning_waa) AS mri_p_baserunning_waa 
+FROM mri_preventing_baserunning 
+GROUP BY player_id, team_id, season_id )
+ 
+, rpt AS ( 
+SELECT a.player_id, 
+ a.player_name,
+ a.team_id,
+ a.season_id,
+ a.age,
+ b.mri_waa AS batting_waa,
+ c.mri_c_baserunning_waa AS c_baserunning_waa,
+ d.mri_waa AS pitching_waa,
+ e.mri_waa AS fielding_waa,
+ f.mri_p_baserunning_waa AS p_baserunning_waa,
+ IfNULL(b.mri_waa,0) +
+ IfNULL(c.mri_c_baserunning_waa,0) +
+ IfNULL(d.mri_waa,0) +
+ IfNULL(e.mri_waa,0) +
+ ifnull(f.mri_p_baserunning_waa,0) AS total_waa 
+ FROM player_pool AS a 
+ LEFT JOIN batting_waa AS b 
+ ON a.player_id = b.player_id AND a.team_id = b.team_id AND a.season_id = b.season_id 
+ LEFT JOIN c_baserunning_waa AS c 
+ ON a.player_id = c.player_id AND a.team_id = c.team_id AND a.season_id = c.season_id 
+ LEFT JOIN pitching_waa AS d 
+ ON a.player_id = d.player_id AND a.team_id = d.team_id AND a.season_id = d.season_id 
+ LEFT JOIN fielding_waa AS e 
+ ON a.player_id = e.player_id AND a.team_id = e.team_id AND a.season_id = e.season_id 
+ LEFT JOIN p_baserunning_waa AS f 
+ ON a.player_id = f.player_id AND a.team_id = f.team_id AND a.season_id = f.season_id) 
+ 
+  SELECT * 
+  FROM rpt 
+  ORDER BY total_waa DESC;
+
+CREATE VIEW player_career_total_waa AS
+WITH batters AS ( 
+SELECT player_id, player_name  
+FROM standard_batting )
+ 
+, pitchers AS ( 
+SELECT player_id, player_name 
+FROM standard_pitching ) 
+
+, fielders AS ( 
+SELECT player_id, player_name 
+FROM standard_fielding ) 
+
+, player_pool AS (
+SELECT player_id, player_name
+FROM batters 
+UNION  
+SELECT player_id, player_name
+FROM pitchers 
+UNION  
+SELECT player_id, player_name
+FROM fielders ) 
+
+, batting_waa AS ( 
+SELECT player_id, SUM(mri_batting_waa) AS mri_waa 
+FROM mri_creating_batting 
+GROUP BY player_id) 
+
+, c_baserunning_waa AS ( 
+SELECT player_id, SUM(mri_c_baserunning_waa) AS mri_c_baserunning_waa 
+FROM mri_creating_baserunning 
+GROUP BY player_id) 
+
+, pitching_waa AS ( 
+SELECT player_id, SUM(mri_pitching_waa) AS mri_waa 
+FROM mri_preventing_pitching 
+GROUP BY player_id) 
+
+, fielding_waa AS ( 
+SELECT player_id, SUM(mri_fielding_waa) AS mri_waa 
+FROM mri_preventing_fielding 
+GROUP BY player_id) 
+
+, p_baserunning_waa AS ( 
+SELECT player_id, SUM(mri_p_baserunning_waa) AS mri_p_baserunning_waa 
+FROM mri_preventing_baserunning 
+GROUP BY player_id)
+ 
+, rpt AS ( 
+SELECT a.player_id, 
+ a.player_name,
+ b.mri_waa AS batting_waa,
+ c.mri_c_baserunning_waa AS c_baserunning_waa,
+ d.mri_waa AS pitching_waa,
+ e.mri_waa AS fielding_waa,
+ f.mri_p_baserunning_waa AS p_baserunning_waa,
+ IfNULL(b.mri_waa,0) +
+ IfNULL(c.mri_c_baserunning_waa,0) +
+ IfNULL(d.mri_waa,0) +
+ IfNULL(e.mri_waa,0) +
+ ifnull(f.mri_p_baserunning_waa,0) AS total_waa 
+ FROM player_pool AS a 
+ LEFT JOIN batting_waa AS b 
+ ON a.player_id = b.player_id  
+ LEFT JOIN c_baserunning_waa AS c 
+ ON a.player_id = c.player_id 
+ LEFT JOIN pitching_waa AS d 
+ ON a.player_id = d.player_id
+ LEFT JOIN fielding_waa AS e 
+ ON a.player_id = e.player_id 
+ LEFT JOIN p_baserunning_waa AS f 
+ ON a.player_id = f.player_id)
+ 
+  SELECT * 
+  FROM rpt 
+  ORDER BY total_waa DESC;
+
+CREATE VIEW player_career_total_waa_x_team AS
+WITH batters AS ( 
+SELECT player_id, player_name, team_id
+FROM standard_batting )
+ 
+, pitchers AS ( 
+SELECT player_id, player_name, team_id
+FROM standard_pitching ) 
+
+, fielders AS ( 
+SELECT player_id, player_name, team_id
+FROM standard_fielding ) 
+
+, player_pool AS (
+SELECT player_id, player_name, team_id
+FROM batters 
+UNION  
+SELECT player_id, player_name, team_id
+FROM pitchers 
+UNION  
+SELECT player_id, player_name, team_id
+FROM fielders ) 
+
+, batting_waa AS ( 
+SELECT player_id, team_id, SUM(mri_batting_waa) AS mri_waa 
+FROM mri_creating_batting 
+GROUP BY player_id, team_id) 
+
+, c_baserunning_waa AS ( 
+SELECT player_id, team_id, SUM(mri_c_baserunning_waa) AS mri_c_baserunning_waa 
+FROM mri_creating_baserunning 
+GROUP BY player_id, team_id) 
+
+, pitching_waa AS ( 
+SELECT player_id, team_id, SUM(mri_pitching_waa) AS mri_waa 
+FROM mri_preventing_pitching 
+GROUP BY player_id, team_id) 
+
+, fielding_waa AS ( 
+SELECT player_id, team_id, SUM(mri_fielding_waa) AS mri_waa 
+FROM mri_preventing_fielding 
+GROUP BY player_id, team_id) 
+
+, p_baserunning_waa AS ( 
+SELECT player_id, team_id, SUM(mri_p_baserunning_waa) AS mri_p_baserunning_waa 
+FROM mri_preventing_baserunning 
+GROUP BY player_id, team_id)
+ 
+, rpt AS ( 
+SELECT a.player_id, 
+ a.player_name,
+ a.team_id,
+ b.mri_waa AS batting_waa,
+ c.mri_c_baserunning_waa AS c_baserunning_waa,
+ d.mri_waa AS pitching_waa,
+ e.mri_waa AS fielding_waa,
+ f.mri_p_baserunning_waa AS p_baserunning_waa,
+ IfNULL(b.mri_waa,0) +
+ IfNULL(c.mri_c_baserunning_waa,0) +
+ IfNULL(d.mri_waa,0) +
+ IfNULL(e.mri_waa,0) +
+ ifnull(f.mri_p_baserunning_waa,0) AS total_waa 
+ FROM player_pool AS a 
+ LEFT JOIN batting_waa AS b 
+ ON a.player_id = b.player_id AND a.team_id = b.team_id
+ LEFT JOIN c_baserunning_waa AS c 
+ ON a.player_id = c.player_id AND a.team_id = c.team_id 
+ LEFT JOIN pitching_waa AS d 
+ ON a.player_id = d.player_id AND a.team_id = d.team_id 
+ LEFT JOIN fielding_waa AS e 
+ ON a.player_id = e.player_id AND a.team_id = e.team_id 
+ LEFT JOIN p_baserunning_waa AS f 
+ ON a.player_id = f.player_id AND a.team_id = f.team_id) 
+ 
+  SELECT * 
+  FROM rpt 
+  ORDER BY total_waa DESC;
