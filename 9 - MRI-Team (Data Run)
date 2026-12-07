@@ -88,7 +88,7 @@ SELECT
 a.season_id AS season_id ,
 b.total_runs/c.total_wins AS runs_per_win
 FROM standard_standings AS a
-INNER JOIN (SELECT season_id, SUM(b_r) AS total_runs FROM standard_batting GROUP BY season_id) AS b
+INNER JOIN (SELECT season_id, SUM(mri_batting_rc) AS mri_creating_batting FROM standard_batting GROUP BY season_id) AS b
 ON a.season_id = b.season_id
 INNER JOIN (SELECT season_id, SUM(w) AS total_wins FROM standard_standings GROUP BY season_id) AS c
 ON a.season_id = c.season_id 
