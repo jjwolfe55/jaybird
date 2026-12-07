@@ -710,7 +710,7 @@ INNER JOIN (SELECT season_id, SUM(mri_batting_rc) AS total_mri_batting_rc FROM m
 ON a.season_id = b.season_id
 INNER JOIN (SELECT season_id, SUM(mri_c_baserunning_rc) AS total_mri_c_baserunning_rc FROM mri_creating_baserunning_runs GROUP BY season_id) AS c
 ON a.season_id = c.season_id
-INNER JOIN (SELECT season_id, SUM(b_r) AS total_runs FROM standard_batting GROUP BY season_id) AS d
+INNER JOIN (SELECT season_id, SSUM(mri_batting_rc) AS total_mri_batting_rc FROM mri_creating_batting_runs GROUP BY season_id) AS d
 ON a.season_id = d.season_id
 INNER JOIN (SELECT season_id, SUM(w) AS total_wins FROM standard_standings GROUP BY season_id) AS e
 ON a.season_id = e.season_id 
@@ -977,7 +977,7 @@ INNER JOIN (SELECT season_id, SUM(mri_batting_rc) AS total_mri_batting_rc FROM m
 ON a.season_id = b.season_id
 INNER JOIN (SELECT season_id, SUM(mri_c_baserunning_rc) AS total_mri_c_baserunning_rc FROM mri_creating_baserunning_runs GROUP BY season_id) AS c
 ON a.season_id = c.season_id
-INNER JOIN (SELECT season_id, SUM(b_r) AS total_runs FROM standard_batting GROUP BY season_id) AS d
+INNER JOIN (SELECT season_id, SUM(mri_batting_rc) AS total_mri_batting_rc FROM mri_creating_batting_runs GROUP BY season_id) AS d
 ON a.season_id = d.season_id
 INNER JOIN (SELECT season_id, SUM(w) AS total_wins FROM standard_standings GROUP BY season_id) AS e
 ON a.season_id = e.season_id 
@@ -1296,7 +1296,7 @@ INNER JOIN (SELECT season_id, (SUM(d_sb)+SUM(d_cs)) AS total_p_baserunning_chanc
 ON a.season_id = c.season_id
 INNER JOIN (SELECT season_id, SUM(mri_p_baserunning_rc) AS total_mri_p_baserunning_rc FROM mri_preventing_baserunning_runs GROUP BY season_id) AS d
 ON a.season_id = d.season_id
-INNER JOIN (SELECT season_id, SUM(b_r) AS total_runs FROM standard_batting GROUP BY season_id) AS e
+INNER JOIN (SELECT season_id, SUM(mri_batting_rc) AS total_runs FROM mri_creating_batting GROUP BY season_id) AS e
 ON a.season_id = e.season_id
 INNER JOIN (SELECT season_id, SUM(w) AS total_wins FROM standard_standings GROUP BY season_id) AS f
 ON a.season_id = f.season_id 
@@ -1691,7 +1691,7 @@ INNER JOIN (SELECT season_id, (SUM(d_sb)+SUM(d_cs)) AS total_p_baserunning_chanc
 ON a.season_id = c.season_id
 INNER JOIN (SELECT season_id, SUM(mri_p_baserunning_rc) AS total_mri_p_baserunning_rc FROM mri_preventing_baserunning_runs GROUP BY season_id) AS d
 ON a.season_id = d.season_id
-INNER JOIN (SELECT season_id, SUM(b_r) AS total_runs FROM standard_batting GROUP BY season_id) AS e
+INNER JOIN (SELECT season_id, SUM(mri_batting_rc) AS total_runs FROM mri_creating_batting GROUP BY season_id) AS e
 ON a.season_id = e.season_id
 INNER JOIN (SELECT season_id, SUM(w) AS total_wins FROM standard_standings GROUP BY season_id) AS f
 ON a.season_id = f.season_id 
@@ -2089,7 +2089,7 @@ INNER JOIN (SELECT season_id, (SUM(d_sb)+SUM(d_cs)) AS total_p_baserunning_chanc
 ON a.season_id = c.season_id
 INNER JOIN (SELECT season_id, SUM(mri_p_baserunning_rc) AS total_mri_p_baserunning_rc FROM mri_preventing_baserunning_runs GROUP BY season_id) AS d
 ON a.season_id = d.season_id
-INNER JOIN (SELECT season_id, SUM(b_r) AS total_runs FROM standard_batting GROUP BY season_id) AS e
+INNER JOIN (SELECT season_id, SUM(mri_batting_rc) AS total_runs FROM mri_creating_batting GROUP BY season_id) AS e
 ON a.season_id = e.season_id
 INNER JOIN (SELECT season_id, SUM(w) AS total_wins FROM standard_standings GROUP BY season_id) AS f
 ON a.season_id = f.season_id 
