@@ -1,0 +1,50 @@
+SELECT
+    a.player_id,
+    a.player_name,
+    a.season_id,
+    a.team_id,
+    a.age,
+
+    /* Contact Ability */
+    CASE
+        WHEN (a.b_ab - a.b_hr) = 0 THEN NULL
+        ELSE (a.b_ab - a.b_so - a.b_hr) / (a.b_ab - a.b_hr)
+    END AS contact_ability,
+
+    /* Power Ability */
+    CASE
+        WHEN (a.b_ab - a.b_so) = 0 THEN NULL
+        ELSE (
+            a.b_d +
+            (2 * a.b_t) +
+            (3 * a.b_hr)
+        ) / (a.b_ab - a.b_so)
+    END AS power_ability,
+
+    /* Control Ability */
+    CASE
+        WHEN (a.b_bb + a.b_so) = 0 THEN NULL
+        ELSE a.b_bb / (a.b_bb + a.b_so)
+    END AS control_ability,
+
+    /* Value Ability */
+    CASE
+        WHEN a.b_pa = 0 THEN NULL
+        ELSE b.mri_batting_rc / a.b_pa
+    END AS value_ability,
+
+    /* Raw stats for validation */
+    a.b_pa,
+    a.b_ab,
+    a.b_bb,
+    a.b_so,
+    a.b_d,
+    a.b_t,
+    a.b_hr,
+    b.mri_batting_rc
+
+FROM standard_batting a
+INNER JOIN mri_creating_batting b
+    ON a.player_id = b.player_id
+   AND a.season_id = b.season_id
+   AND a.team_id = b.team_id;
