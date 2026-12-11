@@ -1,3 +1,4 @@
+WITH profile_batting_raw AS (
 SELECT
     a.player_id AS player_id,
     a.player_name AS player_name,
@@ -8,7 +9,7 @@ SELECT
     CASE
         WHEN (a.b_ab - a.b_hr) = 0 THEN NULL
         ELSE (a.b_ab - a.b_so - a.b_hr) / (a.b_ab - a.b_hr)
-    END AS contact_ability,
+    END AS contact_ability_raw,
     CASE
         WHEN (a.b_ab - a.b_so) = 0 THEN NULL
         ELSE (
@@ -16,10 +17,38 @@ SELECT
             (2 * a.b_t) +
             (3 * a.b_hr)
         ) / (a.b_ab - a.b_so)
-    END AS power_ability,
+    END AS power_ability_raw,
     CASE
         WHEN (a.b_bb + a.b_so) = 0 THEN NULL
         ELSE a.b_bb / (a.b_bb + a.b_so)
-    END AS control_ability
+    END AS control_ability_raw
 
-FROM standard_batting a;
+FROM standard_batting AS a
+), profile_calc_batting AS (
+SELECT 
+a.season_id,
+AVG(a.contact_ability_raw) AS contact_adj,
+AVG(a.power_ability_raw) AS power_adj,
+AVG(a.control_ability_raw) AS control_adj
+FROM profile_batting_raw AS a
+GROUP BY a.season_id
+)
+SELECT 
+a.player_id AS player_id,
+    a.player_name AS player_name,
+    a.team_id AS team_id,
+    a.season_id AS season_id,
+    a.age AS age,
+    a.bat AS bat,
+    d.b_pa AS pa,
+    c.mri_batting_raa,
+ROUND(100 * (a.contact_ability_raw/b.contact_adj),0) AS contact_ability,
+ROUND(100 * (a.power_ability_raw/b.power_adj),0) AS power_ability,
+ROUND(100 * (a.control_ability_raw/b.control_adj) ,0) AS control_ability
+FROM profile_batting_raw AS a
+INNER JOIN profile_calc_batting AS b
+ON a.season_id = b.season_id
+INNER JOIN mri_creating_batting AS c
+ON a.player_id = c.player_id AND a.season_id = c.season_id AND a.team_id = c.team_id
+INNER JOIN standard_batting AS d
+ON a.player_id = d.player_id AND a.season_id = d.season_id AND a.team_id = d.team_id;
